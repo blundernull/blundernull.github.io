@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="yandex-verification" content="5bbb28683111cc02" />
+<title>Рейтинг+ — шахматный портал ChessChest</title>
+<meta name="description" content="Рейтинг+ — шахматный портал ChessChest. Один ход — одна ссылка.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230c0c0e'/><rect width='8' height='8' fill='%23c9a35c'/><rect x='8' y='8' width='8' height='8' fill='%23c9a35c'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c0e;
+    --cell-l:#1a1b1e;
+    --cell-d:#111114;
+    --ink:#eae4d6;
+    --dim:#6d6a62;
+    --faint:#413f3b;
+    --brass:#c9a35c;
+    --line:rgba(255,255,255,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'JetBrains Mono',monospace;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- сцена с доской ---------- */
+  .stage{position:fixed;inset:0;display:grid;place-items:center;z-index:0}
+  .board-wrap{position:relative;width:min(86vmin,900px)}
+
+  .board{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    grid-template-rows:repeat(8,1fr);
+    aspect-ratio:1;
+    cursor:crosshair;
+    outline:1px solid var(--line);
+  }
+  .cell{position:relative;z-index:1}
+  .cell.lt{background:var(--cell-l)}
+  .cell.dk{background:var(--cell-d)}
+  /* след прошлого хода + наведение мыши */
+  .cell::before{
+    content:'';position:absolute;inset:0;background:var(--brass);
+    opacity:0;transition:opacity 1.2s ease;pointer-events:none;
+  }
+  .cell:hover::before{opacity:.10;transition:opacity .2s ease}
+  .cell.trail::before{opacity:.10}
+  /* вспышка хода коня */
+  .cell::after{
+    content:'';position:absolute;inset:0;background:var(--brass);
+    opacity:0;pointer-events:none;
+  }
+  .cell.glow::after{animation:flash 1.5s ease-out forwards}
+  .cell.g2::after{animation:wflash 1.3s ease-out forwards}
+  @keyframes flash{0%{opacity:.8}100%{opacity:0}}
+  @keyframes wflash{0%{opacity:.45}100%{opacity:0}}
+
+  /* линии ходов коня */
+  .trace{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+  .trace line{
+    stroke:var(--brass);stroke-width:2.5;opacity:.5;
+    animation:linefade 2s ease-out forwards;
+  }
+  @keyframes linefade{0%{opacity:.45}70%{opacity:.12}100%{opacity:0}}
+
+  /* маркер коня — латунный ромб */
+  .knight{
+    position:absolute;z-index:3;width:11px;height:11px;background:var(--brass);
+    transform:translate(-50%,-50%) rotate(45deg);
+    transition:left .45s cubic-bezier(.25,.9,.3,1), top .45s cubic-bezier(.25,.9,.3,1);
+    pointer-events:none;
+    box-shadow:0 0 0 3px rgba(12,12,14,.85);
+  }
+
+  /* координаты доски */
+  .ranks,.files{
+    position:absolute;display:flex;color:var(--faint);
+    font-size:10px;letter-spacing:.1em;user-select:none;
+  }
+  .ranks{flex-direction:column;top:0;bottom:0;left:-20px}
+  .ranks span{flex:1;display:flex;align-items:center}
+  .files{left:0;right:0;bottom:-20px}
+  .files span{flex:1;display:flex;justify-content:center;align-items:center}
+
+  /* тональная глубина — свет над доской, темнота по краям */
+  .stage::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 44%, transparent 42%, rgba(4,4,5,.62) 100%);
+  }
+
+  /* ---------- центральная ссылка ---------- */
+  .hero{position:fixed;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none}
+  .cta{
+    pointer-events:auto;
+    display:flex;flex-direction:column;align-items:center;
+    gap:20px;
+    padding:clamp(34px,5.5vmin,56px) clamp(38px,6.5vmin,72px);
+    background:rgba(12,12,14,.78);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.045);
+    text-decoration:none;color:var(--ink);
+    position:relative;
+  }
+  /* уголки-засечки рамки */
+  .cta::before,.cta::after{content:'';position:absolute;width:15px;height:15px}
+  .cta::before{top:9px;left:9px;border-top:1px solid var(--brass);border-left:1px solid var(--brass)}
+  .cta::after{bottom:9px;right:9px;border-bottom:1px solid var(--brass);border-right:1px solid var(--brass)}
+
+  .cta .brand{
+    font-size:11px;letter-spacing:.42em;color:var(--dim);
+    text-transform:uppercase;padding-left:.42em;
+  }
+  .cta .title{
+    font-family:'Cormorant',serif;font-weight:500;
+    font-size:clamp(62px,12vw,138px);
+    line-height:.95;letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  .cta .plus{
+    display:inline-block;color:var(--brass);
+    transition:transform .5s cubic-bezier(.3,1.5,.4,1);
+  }
+  .cta .rule{width:64px;height:1px;background:var(--brass);transition:width .45s ease}
+  .cta .addr{
+    font-size:12px;color:var(--dim);letter-spacing:.08em;
+    display:flex;align-items:center;gap:10px;
+  }
+  .cta .arr{display:inline-block;transition:transform .35s ease;color:var(--brass)}
+  .cta:hover .plus,.cta:focus-visible .plus{transform:rotate(45deg)}
+  .cta:hover .rule,.cta:focus-visible .rule{width:150px}
+  .cta:hover .addr,.cta:focus-visible .addr{color:var(--ink)}
+  .cta:hover .arr{transform:translateX(5px)}
+  .cta:focus-visible{outline:1px solid var(--brass);outline-offset:8px}
+
+  /* ---------- угловые метки и нотация ---------- */
+  .corner{
+    position:fixed;font-size:10px;letter-spacing:.3em;color:var(--faint);
+    text-transform:uppercase;user-select:none;z-index:6;
+  }
+  .corner b{font-weight:500;color:var(--dim)}
+  .tl{top:20px;left:22px}
+  .tr{top:20px;right:22px}
+  .br{bottom:20px;right:22px}
+  #moves{bottom:32px;left:0;right:0;text-align:center;font-size:11px;color:var(--faint);z-index:6;user-select:none}
+  #moves span{margin:0 9px;color:var(--dim)}
+  #moves span.cur{color:var(--brass);animation:notein .4s ease}
+  @keyframes notein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  /* зерно плёнки */
+  .grain{
+    position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.045;
+    background-image:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2"/></filter><rect width="180" height="180" filter="url(%23n)"/></svg>');
+  }
+
+  @media (max-width:560px){
+    .tl,.br{display:none}
+    .ranks{left:-16px}.files{bottom:-16px}
+    .cta{gap:14px}
+    .cta .addr{font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .knight,.trace{display:none}
+  }
+</style>
+</head>
+<body>
+
+  <div class="stage">
+    <div class="board-wrap">
+      <div class="ranks"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+      <div class="board" id="board">
+        <svg class="trace" id="trace" viewBox="0 0 800 800" preserveAspectRatio="none"></svg>
+        <div class="knight" id="knight"></div>
+      </div>
+      <div class="files"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
+    </div>
+  </div>
+
+  <main class="hero">
+    <a class="cta" href="https://chesschest.github.io/ratingplus/" aria-label="Перейти на Рейтинг+ — шахматный портал ChessChest">
+      <span class="brand">ChessChest · шахматы</span>
+      <span class="title">Рейтинг<span class="plus">+</span></span>
+      <span class="rule"></span>
+      <span class="addr">открыть <span class="arr">→</span> chesschest.github.io/ratingplus</span>
+    </a>
+  </main>
+
+  <div class="corner tl">Маршрут коня · Warnsdorff</div>
+  <div class="corner tr">ход <b id="moveCount">000</b> / 064</div>
+  <div class="corner br">© MMXXV</div>
+  <div id="moves"></div>
+  <div class="grain"></div>
+
+<script>
+  const MV = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+  const board   = document.getElementById('board');
+  const trace   = document.getElementById('trace');
+  const knight  = document.getElementById('knight');
+  const moveCnt = document.getElementById('moveCount');
+  const notesEl = document.getElementById('moves');
+  const SVGNS   = 'http://www.w3.org/2000/svg';
+
+  // строим 64 клетки (a1 — тёмная)
+  const cells = [];
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const c = document.createElement('div');
+    c.className = 'cell ' + (((x + y) % 2 === 0) ? 'lt' : 'dk');
+    c.dataset.x = x; c.dataset.y = y;
+    board.appendChild(c); cells.push(c);
+  }
+  cells.forEach(c => c.addEventListener('animationend', e => {
+    c.classList.remove('glow', 'g2');
+  }));
+
+  let kx = 0, ky = 0, visited = new Set(), trail = [], notes = [];
+  let speed = 900, timer = null;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // свободные продолжения хода коня
+  function cand(x, y, vis) {
+    const r = [];
+    for (const [dx, dy] of MV) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || nx > 7 || ny < 0 || ny > 7) continue;
+      if (!vis.has(ny * 8 + nx)) r.push([nx, ny]);
+    }
+    return r;
+  }
+
+  function drawLine(x1, y1, x2, y2) {
+    const l = document.createElementNS(SVGNS, 'line');
+    l.setAttribute('x1', (x1 + .5) * 100); l.setAttribute('y1', (y1 + .5) * 100);
+    l.setAttribute('x2', (x2 + .5) * 100); l.setAttribute('y2', (y2 + .5) * 100);
+    trace.appendChild(l);
+    setTimeout(() => l.remove(), 2100);
+  }
+
+  function pushNote(x, y) {
+    notes.push('N' + 'abcdefgh'[x] + (8 - y));
+    if (notes.length > 7) notes.shift();
+    notesEl.innerHTML = notes
+      .map((n, i) => `<span${i === notes.length - 1 ? ' class="cur"' : ''}>${n}</span>`)
+      .join('');
+  }
+
+  function moveKnight(x, y, first) {
+    if (!first) {
+      drawLine(kx, ky, x, y);
+      trail.push(cells[ky * 8 + kx]);
+      if (trail.length > 7) trail.shift().classList.remove('trail');
+    }
+    visited.add(y * 8 + x);
+    const cell = cells[y * 8 + x];
+    cell.classList.remove('glow'); void cell.offsetWidth; cell.classList.add('glow');
+    kx = x; ky = y;
+    knight.style.left = (x * 12.5 + 6.25) + '%';
+    knight.style.top  = (y * 12.5 + 6.25) + '%';
+    pushNote(x, y);
+    moveCnt.textContent = String(visited.size).padStart(3, '0');
+  }
+
+  function clearTour() {
+    clearTimeout(timer);
+    trail.forEach(c => c.classList.remove('trail'));
+    trail = []; notes = []; notesEl.innerHTML = '';
+    visited = new Set();
+  }
+
+  function newTour(x = (Math.random() * 8) | 0, y = (Math.random() * 8) | 0) {
+    clearTour();
+    moveKnight(x, y, true);
+    if (!reduced) timer = setTimeout(step, speed);
+  }
+
+  // правило Варнсдорфа: идти на клетку с минимумом дальнейших ходов
+  function step() {
+    const opts = cand(kx, ky, visited);
+    if (!opts.length) {                      // обход завершён (или тупик)
+      if (visited.size === 64) celebrate();
+      setTimeout(newTour, visited.size === 64 ? 2600 : 700);
+      return;
+    }
+    const deg = o => cand(o[0], o[1], visited).length;
+    const min = Math.min(...opts.map(deg));
+    const best = opts.filter(o => deg(o) === min);
+    const [nx, ny] = best[(Math.random() * best.length) | 0];
+    moveKnight(nx, ny);
+    timer = setTimeout(step, speed);
+  }
+
+  // полный обход коня — волна по всей доске
+  function celebrate() {
+    cells.forEach((c, i) => {
+      const x = i % 8, y = (i / 8) | 0;
+      const d = Math.max(Math.abs(x - 3.5), Math.abs(y - 3.5));
+      setTimeout(() => {
+        c.classList.remove('g2'); void c.offsetWidth; c.classList.add('g2');
+      }, d * 90);
+    });
+  }
+
+  // клик по клетке — конь начинает новый обход с неё
+  board.addEventListener('click', e => {
+    const c = e.target.closest('.cell');
+    if (c) newTour(+c.dataset.x, +c.dataset.y);
+  });
+
+  // наведение на ссылку — конь торопится
+  const cta = document.querySelector('.cta');
+  cta.addEventListener('mouseenter', () => { speed = 320;  if (!reduced) { clearTimeout(timer); timer = setTimeout(step, speed); } });
+  cta.addEventListener('mouseleave', () => { speed = 900;  if (!reduced) { clearTimeout(timer); timer = setTimeout(step, speed); } });
+
+  newTour();
+</script>
+</body>
+</html>
