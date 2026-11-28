@@ -4,8 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="yandex-verification" content="5bbb28683111cc02" />
-<title>Рейтинг+ — шахматный портал ChessChest</title>
-<meta name="description" content="Рейтинг+ — шахматный портал ChessChest. Один ход — одна ссылка.">
+<title>Рейтинг+ — узнать, насколько вырастет рейтинг по шахматам</title>
+<meta name="description" content="Рейтинг после турнира по шахматам. Узнай, на сколько вырастет твой рейтинг до официального обсчёта ФШР.">
+<meta name="keywords" content="рейтинг после турнира, шахматный рейтинг, рейтинг ФШР, обсчёт рейтинга, Эло, шахматы">
+<link rel="canonical" href="https://blundernull.github.io/ratingplus/">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BlunderNull · Рейтинг+">
+<meta property="og:title" content="Рейтинг+ — рейтинг после турнира по шахматам">
+<meta property="og:description" content="Узнай, на сколько вырастет твой рейтинг по шахматам до официального обсчёта ФШР.">
+<meta property="og:url" content="https://blundernull.github.io/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://blundernull.github.io/ratingplus/apple-touch-icon.png">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Рейтинг+ — рейтинг после турнира по шахматам">
+<meta name="twitter:description" content="Узнай, на сколько вырастет твой рейтинг по шахматам до официального обсчёта ФШР.">
+<meta name="twitter:image" content="https://blundernull.github.io/ratingplus/apple-touch-icon.png">
+
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230c0c0e'/><rect width='8' height='8' fill='%23c9a35c'/><rect x='8' y='8' width='8' height='8' fill='%23c9a35c'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,18 +114,18 @@
     background:radial-gradient(120% 90% at 50% 44%, transparent 42%, rgba(4,4,5,.62) 100%);
   }
 
-  /* ---------- центральная ссылка ---------- */
+  /* ---------- центральный блок ---------- */
   .hero{position:fixed;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none}
   .cta{
     pointer-events:auto;
     display:flex;flex-direction:column;align-items:center;
-    gap:20px;
+    gap:18px;
     padding:clamp(34px,5.5vmin,56px) clamp(38px,6.5vmin,72px);
     background:rgba(12,12,14,.78);
     -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     border:1px solid rgba(255,255,255,.045);
-    text-decoration:none;color:var(--ink);
     position:relative;
+    text-align:center;
   }
   /* уголки-засечки рамки */
   .cta::before,.cta::after{content:'';position:absolute;width:15px;height:15px}
@@ -122,23 +140,39 @@
     font-family:'Cormorant',serif;font-weight:500;
     font-size:clamp(62px,12vw,138px);
     line-height:.95;letter-spacing:-.01em;
-    white-space:nowrap;
+    white-space:nowrap;color:var(--ink);
   }
   .cta .plus{
     display:inline-block;color:var(--brass);
     transition:transform .5s cubic-bezier(.3,1.5,.4,1);
   }
   .cta .rule{width:64px;height:1px;background:var(--brass);transition:width .45s ease}
-  .cta .addr{
-    font-size:12px;color:var(--dim);letter-spacing:.08em;
-    display:flex;align-items:center;gap:10px;
-  }
-  .cta .arr{display:inline-block;transition:transform .35s ease;color:var(--brass)}
   .cta:hover .plus,.cta:focus-visible .plus{transform:rotate(45deg)}
   .cta:hover .rule,.cta:focus-visible .rule{width:150px}
-  .cta:hover .addr,.cta:focus-visible .addr{color:var(--ink)}
-  .cta:hover .arr{transform:translateX(5px)}
-  .cta:focus-visible{outline:1px solid var(--brass);outline-offset:8px}
+
+  /* ---------- кнопка «Узнать рейтинг» ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:12px;
+    margin-top:8px;
+    padding:15px 34px;
+    background:var(--brass);color:#14110a;
+    font-family:'JetBrains Mono',monospace;
+    font-size:13px;font-weight:500;
+    letter-spacing:.16em;text-transform:uppercase;
+    text-decoration:none;
+    border:1px solid var(--brass);
+    transition:background .3s ease,color .3s ease,box-shadow .3s ease,transform .15s ease;
+  }
+  .btn .arr{display:inline-block;transition:transform .35s ease}
+  .btn:hover,.btn:focus-visible{
+    background:transparent;color:var(--brass);
+    box-shadow:0 0 0 1px var(--brass) inset, 0 8px 30px -8px rgba(201,163,92,.35);
+  }
+  .btn:hover .arr,.btn:focus-visible .arr{transform:translateX(5px)}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:1px solid var(--brass);outline-offset:6px}
+
+  .cta:hover .title{color:var(--ink)}
 
   /* ---------- угловые метки и нотация ---------- */
   .corner{
@@ -164,7 +198,7 @@
     .tl,.br{display:none}
     .ranks{left:-16px}.files{bottom:-16px}
     .cta{gap:14px}
-    .cta .addr{font-size:11px}
+    .btn{padding:13px 26px;font-size:12px;letter-spacing:.12em}
   }
   @media (prefers-reduced-motion:reduce){
     .knight,.trace{display:none}
@@ -185,17 +219,19 @@
   </div>
 
   <main class="hero">
-    <a class="cta" href="https://chesschest.github.io/ratingplus/" aria-label="Перейти на Рейтинг+ — шахматный портал ChessChest">
-      <span class="brand">ChessChest · шахматы</span>
-      <span class="title">Рейтинг<span class="plus">+</span></span>
+    <div class="cta">
+      <span class="brand">BlunderNull · шахматы</span>
+      <h1 class="title">Рейтинг<span class="plus">+</span></h1>
       <span class="rule"></span>
-      <span class="addr">открыть <span class="arr">→</span> chesschest.github.io/ratingplus</span>
-    </a>
+      <a class="btn" href="https://blundernull.github.io/ratingplus/" aria-label="Узнать рейтинг после турнира по шахматам">
+        Узнать рейтинг <span class="arr">→</span>
+      </a>
+    </div>
   </main>
 
   <div class="corner tl">Маршрут коня · Warnsdorff</div>
   <div class="corner tr">ход <b id="moveCount">000</b> / 064</div>
-  <div class="corner br">© MMXXV</div>
+  <div class="corner br">blundernull.github.io</div>
   <div id="moves"></div>
   <div class="grain"></div>
 
@@ -313,8 +349,8 @@
     if (c) newTour(+c.dataset.x, +c.dataset.y);
   });
 
-  // наведение на ссылку — конь торопится
-  const cta = document.querySelector('.cta');
+  // наведение на кнопку — конь торопится
+  const cta = document.querySelector('.btn');
   cta.addEventListener('mouseenter', () => { speed = 320;  if (!reduced) { clearTimeout(timer); timer = setTimeout(step, speed); } });
   cta.addEventListener('mouseleave', () => { speed = 900;  if (!reduced) { clearTimeout(timer); timer = setTimeout(step, speed); } });
 
